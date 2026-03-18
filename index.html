@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IT3030 - PAF Full Syllabus Quiz</title>
+<style>
+    body {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans Sinhala', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+        background-color: #f0f2f5;
+        color: #333;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        margin: 0;
+        padding: 20px;
+    }
+    #quiz-container {
+        background-color: #ffffff;
+        border-radius: 10px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        width: 100%;
+        max-width: 850px;
+        overflow: hidden;
+    }
+    #header {
+        background: linear-gradient(135deg, #6e8efb, #a777e3);
+        color: white;
+        padding: 20px;
+        text-align: center;
+    }
+    h2 {
+        margin: 0;
+        font-size: 1.5em;
+    }
+    #timer {
+        font-size: 1.8em;
+        font-weight: bold;
+        color: #fff;
+        background-color: rgba(0,0,0,0.2);
+        padding: 5px 15px;
+        border-radius: 5px;
+        margin-top: 15px;
+        display: inline-block;
+        letter-spacing: 2px;
+    }
+    #question-area {
+        padding: 25px;
+    }
+    #question-text {
+        font-size: 1.2em;
+        font-weight: 500;
+        margin-bottom: 20px;
+        line-height: 1.5;
+    }
+    #options-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+    .option {
+        background-color: #f8f9fa;
+        border: 1px solid #dee2e6;
+        border-radius: 5px;
+        padding: 15px;
+        margin-bottom: 10px;
+        cursor: pointer;
+        transition: background-color 0.2s, border-color 0.2s;
+    }
+    .option.no-hover {
+        cursor: default;
+    }
+    .option:not(.no-hover):hover {
+        background-color: #e9ecef;
+        border-color: #adb5bd;
+    }
+    .option.correct {
+        background-color: #d4edda;
+        border-color: #c3e6cb;
+        color: #155724;
+        font-weight: bold;
+    }
+    .option.incorrect {
+        background-color: #f8d7da;
+        border-color: #f5c6cb;
+        color: #721c24;
+    }
+    #feedback {
+        padding: 20px 25px 5px 25px;
+        display: none;
+    }
+    #feedback.show {
+        display: block;
+    }
+    #explanation-text {
+        font-style: italic;
+        margin-top: 10px;
+        color: #555;
+        line-height: 1.6;
+    }
+    #navigation-palette {
+        padding: 20px 25px;
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
+        gap: 8px;
+        border-top: 1px solid #e9ecef;
+        max-height: 160px;
+        overflow-y: auto;
+    }
+    .nav-item {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        width: 40px;
+        height: 40px;
+        border: 1px solid #dee2e6;
+        border-radius: 5px;
+        cursor: pointer;
+        font-weight: bold;
+        transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+        background-color: #f8f9fa;
+        color: #333;
+    }
+    .nav-item.current {
+        background-color: #6e8efb;
+        color: white;
+        border-color: #5a7be0;
+    }
+    .nav-item.answered-correct {
+        background-color: #28a745;
+        color: white;
+        border-color: #1e7e34;
+    }
+    .nav-item.answered-incorrect {
+        background-color: #dc3545;
+        color: white;
+        border-color: #bd2130;
+    }
+    #footer {
+        padding: 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background-color: #f8f9fa;
+        border-top: 1px solid #dee2e6;
+    }
+    #progress-text {
+        font-size: 0.9em;
+        color: #6c757d;
+        font-weight: bold;
+    }
+    .nav-btn {
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 1em;
+        transition: background-color 0.2s;
+    }
+    #next-btn {
+        background-color: #28a745;
+    }
+    #back-btn {
+        background-color: #ffc107;
+        color: #212529;
+    }
+    .nav-btn:disabled {
+        background-color: #6c757d;
+        cursor: not-allowed;
+    }
+</style>
+</head>
+<body>
+
+<div id="quiz-container">
+    <div id="header">
+        <h2>IT3030 Programming Applications & Frameworks - Final Quiz</h2>
+        <div id="timer">45:00</div>
+    </div>
+    <div id="question-area">
+        <p id="question-text"></p>
+        <ul id="options-list"></ul>
+    </div>
+    <div id="feedback">
+        <p id="explanation-text"></p>
+    </div>
+    <div id="navigation-palette"></div>
+    <div id="footer">
+        <button id="back-btn" class="nav-btn">Back</button>
+        <span id="progress-text"></span>
+        <button id="next-btn" class="nav-btn">Next</button>
+    </div>
+</div>
+
+<script>
+const quizData = [
+    // --- Software Frameworks ---
+    {
+        question: "1. What is the primary difference between a library and a framework?",
+        options: ["A library is larger than a framework", "In a framework, the control is inverted (IoC)", "Libraries are only for frontend development", "Frameworks cannot be used with Java"],
+        correct: 1,
+        explanation: "පැහැදිලි කිරීම: ලයිබ්‍රරි එකකදී අපිට අවශ්‍ය වෙලාවට කේතය කැඳවන අතර, ෆ්‍රේම්වර්ක් එකකදී වැඩසටහනේ ගලායාම පාලනය කරන්නේ ෆ්‍රේම්වර්ක් එක මගිනි (IoC)."
+    },
+    {
+        question: "2. Which concept allows a framework to call user-defined code?",
+        options: ["Direct Calling", "Inversion of Control", "Manual Integration", "Code Injection"],
+        correct: 1,
+        explanation: "පැහැදිලි කිරීම: Inversion of Control (IoC) මගින් පාලනය පවතින්නේ ෆ්‍රේම්වර්ක් එක සතුවයි. එය අප ලියන කේතය අවශ්‍ය අවස්ථාවලදී ක්‍රියාත්මක කරයි."
+    },
+    {
+        question: "3. Why is it critical to choose the 'right' framework for an application?",
+        options: ["To make the code look better", "To avoid negative impacts on performance and user experience", "Because frameworks are free", "To use the latest programming language"],
+        correct: 1,
+        explanation: "පැහැදිලි කිරීම: වැරදි ෆ්‍රේම්වර්ක් එකක් තෝරා ගැනීමෙන් පද්ධතියේ වේගය අඩු වීමට හෝ නඩත්තු කිරීම අපහසු වීමට ඉඩ ඇත."
+    },
+    {
+        question: "4. Which of the following is a Java-based framework introduced in the module?",
+        options: ["Django", "Laravel", "Spring Boot", "Vue.js"],
+        correct: 2,
+        explanation: "පැහැදිලි කිරීම: Spring Boot යනු ජාවා භාෂාවෙන් backend සෑදීමට භාවිතා කරන ඉතා ජනප්‍රිය ෆ්‍රේම්වර්ක් එකකි."
+    },
+    {
+        question: "5. What is a limitation of using a software framework?",
+        options: ["Faster development", "Users are forced to respect limitations and conventions", "High reusability", "Built-in best practices"],
+        correct: 1,
+        explanation: "පැහැදිලි කිරීම: ෆ්‍රේම්වර්ක් එකක ඇති නීති සහ සීමාවන්ට අනුකූලව වැඩ කිරීමට ප්‍රෝග්‍රැමර්ට සිදු වීම මෙහි ඇති එක් සීමාවකි."
+    },
+
+    // --- Version Control (Git) ---
+    {
+        question: "6. Why is Git described as a 'Distributed' VCS?",
+        options: ["It only works on a server", "Every user has a full copy of the repository and its history", "It is only for Linux", "It cannot work offline"],
+        correct: 1,
+        explanation: "පැහැදිලි කිරීම: Distributed VCS එකක සෑම පරිශීලකයෙකු සතුවම මුළු ව්‍යාපෘතියේම සහ එහි ඉතිහාසයේ සම්පූර්ණ පිටපතක් දේශීයව පවතී."
+    },
+    {
+        question: "7. Which Git command moves changed files to the Staging Area?",
+        options: ["git commit", "git push", "git add", "git pull"],
+        correct: 2,
+        explanation: "පැහැදිලි කිරීම: 'git add' විධානය මගින් වෙනස් කළ ෆයිල්ස් 'Staging' තත්ත්වයට පත් කරයි, එවිට ඒවා commit කිරීමට සූදානම් වේ."
+    },
+    {
+        question: "8. What is a 'Commit' in the context of Git?",
+        options: ["A way to delete files", "A snapshot of the project at a specific point in time", "Uploading code to GitHub", "Changing the branch name"],
+        correct: 1,
+        explanation: "පැහැදිලි කිරීම: යම් නිශ්චිත අවස්ථාවක ව්‍යාපෘතියේ තිබූ තොරතුරු ස්ථිරව සුරැකීම commit එකක් ලෙස හැඳින්වේ."
+    },
+    {
+        question: "9. Which command is used to create and switch to a new branch simultaneously?",
+        options: ["git branch <name>", "git checkout <name>", "git checkout -b <name>", "git merge <name>"],
+        correct: 2,
+        explanation: "පැහැදිලි කිරීම: 'git checkout -b' මගින් එකවරම අලුත් branch එකක් සාදා එම branch එකට මාරු වීම සිදු කරයි."
+    },
+    {
+        question: "10. What does 'git pull' perform?",
+        options: ["Pushes local changes to remote", "Fetches and merges changes from remote to local", "Deletes the local repository", "Creates a new repository"],
+        correct: 1,
+        explanation: "පැහැදිලි කිරීම: Remote repository එකේ ඇති අලුත්ම වෙනස්කම් අපගේ පරිගණකයට ලබාගෙන එකතු කිරීම (fetch + merge) මෙයින් සිදුවේ."
+    },
+    {
+        question: "11. When does a 'Merge Conflict' occur?",
+        options: ["When a user forgets to commit", "When Git cannot automatically reconcile differences between two commits", "When the internet is down", "When the repository is too large"],
+        correct: 1,
+        explanation: "පැහැදිලි කිරීම: එකම ෆයිල් එකක එකම පේළියක් දෙදෙනෙකු වෙනස් කළ විට Git හට එය තනියම විසඳාගත නොහැකි වූ විට conflict එකක් ඇති වේ."
+    },
+    {
+        question: "12. In GitFlow, which branch is used as an integration branch for features?",
+        options: ["Master", "Develop", "Hotfix", "Release"],
+        correct: 1,
+        explanation: "පැහැදිලි කිරීම: සියලුම නව විශේෂාංග (features) එකතු කරන්නේ සහ පරීක්ෂා කරන්නේ develop branch එකේදීය."
+    },
+    {
+        question: "13. What is a 'Pull Request' (PR)?",
+        options: ["A command to download code", "A way to notify and request to merge feature changes", "A method to delete a branch", "A type of commit message"],
+        correct: 1,
+        explanation: "පැහැදිලි කිරීම: අප කළ වැඩ කොටස අනෙක් අයට පෙන්වා, එය ප්‍රධාන කේතයට එකතු කිරීමට අවසර ඉල්ලීම PR එකක් ලෙස හැඳින්වේ."
+    },
+    {
+        question: "14. Which branch in GitFlow should always be production-ready?",
+        options: ["Feature", "Develop", "Master / Main", "Experimental"],
+        correct: 2,
+        explanation: "පැහැදිලි කිරීම: Master branch එකේ තිබිය යුත්තේ ඕනෑම වෙලාවක පාරිභෝගිකයාට ලබා දිය හැකි මට්ටමේ ඇති නිවැරදි කේතය පමණි."
+    },
+    {
+        question: "15. Why should commits be kept 'Atomic'?",
+        options: ["To make them faster", "To ensure each commit contains only one logical change", "To save disk space", "To avoid using branches"],
+        correct: 1,
+        explanation: "පැහැදිලි කිරීම: එක් commit එකක අඩංගු විය යුත්තේ එකම එක කාර්යයකට අදාළ වෙනස්කම් පමණි. එය පසුව දෝෂ සෙවීමට පහසු වේ."
+    },
+
+    // --- Web Application Architecture ---
+    {
+        question: "16. What is a major difference between a Website and a Web Application?",
+        options: ["Websites are always larger", "Web applications are designed for interaction; websites provide static content", "Websites use Java, Web apps use HTML", "There is no difference"],
+        correct: 1,
+        explanation: "පැහැදිලි කිරීම: වෙබ් අඩවියක් සාමාන්‍යයෙන් තොරතුරු පෙන්වීමට පමණක් භාවිතා වන අතර, වෙබ් ඇප් එකක් හරහා පරිශීලකයාට විවිධ ක්‍රියාකාරකම් කළ හැක."
+    },
+    {
+        question: "17. What are the layers in a Three-Tier Architecture?",
+        options: ["Client, Server, Network", "Presentation, Application, Data", "HTML, CSS, JS", "Frontend, Backend, API"],
+        correct: 1,
+        explanation: "පැහැදිලි කිරීම: මෙය ස්ථර තුනකි: UI එක (Presentation), logic එක (Application) සහ දත්ත ගබඩාව (Data)."
+    },
+    {
+        question: "18. Which layer handles the business logic and rules?",
+        options: ["Presentation Tier", "Data Tier", "Application Tier", "Client Tier"],
+        correct: 2,
+        explanation: "පැහැදිලි කිරීම: ව්‍යාපාරික නීති සහ ගණනය කිරීම් සිදු කරන්නේ මැද ඇති Application ස්ථරය මගිනි."
+    },
+    {
+        question: "19. What characterizes a 'Monolithic Architecture'?",
+        options: ["Small independent services", "All components are bundled together as a single unit", "Uses only one database table", "Only runs on one computer"],
+        correct: 1,
+        explanation: "පැහැදිලි කිරීම: සම්පූර්ණ ඇප් එකම එකම ඒකකයක් ලෙස නිර්මාණය කිරීම මොනොලිතික් ආකෘතියයි."
+    },
+    {
+        question: "20. What is a 'Microservices Architecture'?",
+        options: ["One giant service", "An application decomposed into a set of loosely coupled services", "A website with small images", "A service that only works on mobile"],
+        correct: 1,
+        explanation: "පැහැදිලි කිරීම: ඇප් එක කුඩා, ස්වාධීන කොටස් වලට බෙදා නිර්මාණය කිරීම මෙහිදී සිදුවේ."
+    },
+    {
+        question: "21. What is a key benefit of Microservices?",
+        options: ["Lower complexity", "Independent scalability and deployment", "Lower infrastructure cost", "Easier debugging"],
+        correct: 1,
+        explanation: "පැහැදිලි කිරීම: ඇප් එකේ එක් කොටසක් පමණක් scale කිරීමට හෝ වෙනස් කිරීමට ඇති හැකියාව මෙහි ප්‍රධාන වාසියයි."
+    },
+    {
+        question: "22. In MVC, what is the role of the 'Controller'?",
+        options: ["Stores the data", "Displays the UI", "Acts as an interface between View and Model", "Handles CSS styling"],
+        correct: 2,
+        explanation: "පැහැදිලි කිරීම: View එකෙන් එන ඉල්ලීම් ලබාගෙන Model එකට දත්ත යැවීම පාලනය කරන්නේ Controller මගිනි."
+    },
+    {
+        question: "23. What does MVVM stand for?",
+        options: ["Multi-View Version Model", "Model-View-ViewModel", "Main-Value-Virtual-Model", "Meta-View-Version-Manager"],
+        correct: 1,
+        explanation: "පැහැදිලි කිරීම: මෙය Model-View-ViewModel යන්නයි. Modern frontend frameworks වල දත්ත සහ UI සම්බන්ධ කිරීමට මෙය භාවිතා වේ."
+    },
+    {
+        question: "24. What is the 'Big Ball of Mud'?",
+        options: ["A type of database", "A system lacking a perceivable architectural structure", "A security tool", "A cloud storage service"],
+        correct: 1,
+        explanation: "පැහැදිලි කිරීම: කිසිදු පිළිවෙලක් නැතිව සාදා ඇති, නඩත්තු කිරීමට ඉතා අපහසු මෘදුකාංග පද්ධතියක් හැඳින්වීමට මෙම පදය භාවිතා කරයි."
+    },
+    {
+        question: "25. What is the purpose of an API Gateway?",
+        options: ["To store user passwords", "To act as a single entry point for back-end services", "To speed up the computer", "To create HTML pages"],
+        correct: 1,
+        explanation: "පැහැදිලි කිරීම: සියලුම client ඉල්ලීම් ලබාගෙන අදාළ microservice එකට යොමු කරන මධ්‍යම ස්ථානය මෙයයි."
+    },
+
+    // --- REST APIs ---
+    {
+        question: "26. What does REST stand for?",
+        options: ["Real-time System Transfer", "Representational State Transfer", "Remote Service Technology", "Resource State Terminal"],
+        correct: 1,
+        explanation: "පැහැදිලි කිරීම: REST යනු Representational State Transfer යන්නයි. මෙය වෙබ් සේවා නිර්මාණය කිරීමේ ශෛලියකි."
+    },
+    {
+        question: "27. Which HTTP method is used to retrieve data?",
+        options: ["POST", "PUT", "DELETE", "GET"],
+        correct: 3,
+        explanation: "පැහැදිලි කිරීම: දත්ත ලබා ගැනීම සඳහා GET භාවිතා කරයි."
+    },
+    {
+        question: "28. Which HTTP method is used to create a new resource?",
+        options: ["GET", "POST", "HEAD", "OPTIONS"],
+        correct: 1,
+        explanation: "පැහැදිලි කිරීම: අලුත් දත්තයක් ඇතුළත් කිරීමට POST භාවිතා කරයි."
+    },
+    {
+        question: "29. What is the purpose of the HTTP PUT method?",
+        options: ["To delete data", "To update an existing resource or create if non-existent", "To fetch data partially", "To log in a user"],
+        correct: 1,
+        explanation: "පැහැදිලි කිරීම: පවතින දත්තයක් සම්පූර්ණයෙන්ම යාවත්කාලීන කිරීමට PUT භාවිතා කරයි."
+    },
+    {
+        question: "30. What is the Richardson Maturity Model used for?",
+        options: ["To measure internet speed", "To evaluate how much an API conforms to REST principles", "To design UI components", "To encrypt data"],
+        correct: 1,
+        explanation: "පැහැදිලි කිරීම: API එකක් කොතරම් දුරට 'RESTful' ද යන්න මැනීමට භාවිතා කරන පියවර 4 කින් යුත් ආකෘතියකි."
+    },
+    {
+        question: "31. What defines Level 0 of the Richardson Maturity Model?",
+        options: ["HATEOAS", "Resources", "POX (Plain Old XML) / RPC style over HTTP", "HTTP Verbs"],
+        correct: 2,
+        explanation: "පැහැදිලි කිරීම: Level 0 හිදී HTTP භාවිතා කරන්නේ පණිවුඩ යැවීමට පමණි (RPC style)."
+    },
+    {
+        question: "32. What is introduced in Level 1 of the Richardson Maturity Model?",
+        options: ["Resources (separate URIs for each)", "HTTP Methods", "Authentication", "HAL links"],
+        correct: 0,
+        explanation: "පැහැදිලි කිරීම: Level 1 හිදී විවිධ දත්ත හඳුනා ගැනීමට වෙන වෙනම URI භාවිතා කිරීම ආරම්භ කරයි."
+    },
+    {
+        question: "33. What is the focus of Level 2 in the Richardson Maturity Model?",
+        options: ["JSON format", "Proper use of HTTP Verbs and Status Codes", "Versioning", "Hypermedia"],
+        correct: 1,
+        explanation: "පැහැදිලි කිරීම: Level 2 හිදී HTTP ක්‍රමවේද (GET, POST ආදිය) සහ status codes නිවැරදිව භාවිතා කිරීම සිදු වේ."
+    },
+    {
+        question: "34. What does Level 3 (HATEOAS) provide in a response?",
+        options: ["Error messages", "Database ID", "Hypermedia controls (links) for discoverability", "User credentials"],
+        correct: 2,
+        explanation: "පැහැදිලි කිරීම: Response එක සමඟම ඊළඟට කළ හැකි දේ සඳහා ලින්ක් (links) ලබා දීම HATEOAS (Level 3) ලෙස හැඳින්වේ."
+    },
+    {
+        question: "35. What is 'Statelessness' in REST?",
+        options: ["The server stores all user sessions", "The server does not store client context between requests", "The API has no state changes", "The data is static"],
+        correct: 1,
+        explanation: "පැහැදිලි කිරීම: Server එක විසින් කලින් ආපු request ගැන කිසිම දෙයක් මතක තබා ගන්නේ නැත. සෑම request එකකම අවශ්‍ය සියලු දත්ත තිබිය යුතුය."
+    },
+    {
+        question: "36. Which data format is most commonly used in modern REST APIs?",
+        options: ["CSV", "XML", "JSON", "Plain Text"],
+        correct: 2,
+        explanation: "පැහැදිලි කිරීම: කියවීමට පහසු සහ JavaScript සමඟ හොඳින් වැඩ කරන නිසා වර්තමානයේ JSON වැඩිපුරම භාවිතා වේ."
+    },
+    {
+        question: "37. What is an 'Idempotent' HTTP method?",
+        options: ["A method that is always fast", "A method where multiple identical requests have the same effect as one", "A method used for authentication", "A method that creates many resources"],
+        correct: 1,
+        explanation: "පැහැදිලි කිරීම: එකම request එක කීප වතාවක් යැවුවත් ප්‍රතිඵලය වෙනස් නොවීමයි (උදා: GET, PUT)."
+    },
+    {
+        question: "38. Which HTTP status code means 'Success/OK'?",
+        options: ["200", "404", "500", "201"],
+        correct: 0,
+        explanation: "පැහැදිලි කිරීම: ඉල්ලීම සාර්ථක වූ විට ලබා දෙන පොදු කේතය 200 OK වේ."
+    },
+    {
+        question: "39. Which HTTP status code means a resource was 'Created'?",
+        options: ["200", "201", "204", "401"],
+        correct: 1,
+        explanation: "පැහැදිලි කිරීම: අලුත් දත්තයක් සාර්ථකව නිර්මාණය වූ විට 201 Created ලැබෙයි."
+    },
+    {
+        question: "40. What does the 404 status code indicate?",
+        options: ["Server Error", "Unauthorized Access", "Resource Not Found", "Bad Request"],
+        correct: 2,
+        explanation: "පැහැදිලි කිරීම: ඉල්ලුම් කළ දත්තය සර්වර් එකේ නොමැති විට 404 Not Found ලැබේ."
+    },
+
+    // --- Spring Boot & Practical ---
+    {
+        question: "41. What is Spring Boot?",
+        options: ["A programming language", "An opinionated extension of the Spring framework for faster development", "A database engine", "A web browser"],
+        correct: 1,
+        explanation: "පැහැදිලි කිරීම: Spring ෆ්‍රේම්වර්ක් එක වඩාත් පහසුවෙන් සහ ඉක්මනින් (out-of-the-box configurations) භාවිතා කිරීමට Spring Boot උපකාරී වේ."
+    },
+    {
+        question: "42. Which annotation is used to create REST endpoints in Spring?",
+        options: ["@Service", "@Repository", "@RestController", "@Entity"],
+        correct: 2,
+        explanation: "පැහැදිලි කිරීම: @RestController ඇනොටේෂන් එක මගින් එම පන්තිය වෙබ් ඉල්ලීම් වලට පිළිතුරු දෙන එකක් බව හඳුන්වයි."
+    },
+    {
+        question: "43. What does @GetMapping('/') do?",
+        options: ["Deletes the root directory", "Maps HTTP GET requests for the root path to a method", "Saves data to the database", "Creates a new user"],
+        correct: 1,
+        explanation: "පැහැදිලි කිරීම: URL එකේ මුල් පිටුවට එන GET ඉල්ලීමක් අදාළ මෙතඩ් එකට යොමු කිරීමට මෙය භාවිතා කරයි."
+    },
+    {
+        question: "44. How can you change the server port in Spring Boot?",
+        options: ["In Java code only", "In application.properties using server.port", "It cannot be changed", "By reinstalling Spring Boot"],
+        correct: 1,
+        explanation: "පැහැදිලි කිරීම: application.properties ගොනුවේ 'server.port = <port>' ලෙස ඇතුළත් කිරීමෙන් පෝට් එක වෙනස් කළ හැක."
+    },
+    {
+        question: "45. What is 'Dependency Injection'?",
+        options: ["A way to hack a system", "A pattern where objects receive their dependencies from external sources", "Deleting unused code", "Connecting to a database"],
+        correct: 1,
+        explanation: "පැහැදිලි කිරීම: වස්තුවක් (object) තමන්ට අවශ්‍ය අනෙක් වස්තූන් තනියම සාදා ගන්නේ නැතිව, පිටතින් ලබා ගැනීමයි."
+    },
+    {
+        question: "46. What is the role of the 'Service' layer in a Spring application?",
+        options: ["To store raw data", "To handle business logic", "To design HTML", "To manage the server hardware"],
+        correct: 1,
+        explanation: "පැහැදිලි කිරීම: ඇප් එකේ තීරණ ගැනීම් සහ ගණනය කිරීම් (Business logic) සිදුවන්නේ සර්විස් ස්ථරයේදීය."
+    },
+    {
+        question: "47. In Spring Data JPA, what is a 'Repository'?",
+        options: ["A place to store files", "An interface for database operations (CRUD)", "A version control tool", "A documentation generator"],
+        correct: 1,
+        explanation: "පැහැදිලි කිරීම: දත්ත සමුදාය සමඟ වැඩ කිරීමට (save, find ආදිය) අවශ්‍ය පහසුකම් ලබා දෙන interface එක මෙයයි."
+    },
+    {
+        question: "48. Which annotation is the entry point for a Spring Boot application?",
+        options: ["@SpringBootApplication", "@Component", "@Autowired", "@Path"],
+        correct: 0,
+        explanation: "පැහැදිලි කිරීම: මුළු ඇප් එකම ස්වයංක්‍රීයව සකසා ගැනීමට අවශ්‍ය මූලික ඇනොටේෂන් එක @SpringBootApplication වේ."
+    },
+    {
+        question: "49. Why is HATEOAS considered the highest level of REST maturity?",
+        options: ["It uses the most memory", "It makes the API self-descriptive and discoverable via links", "It is the oldest standard", "It only works with XML"],
+        correct: 1,
+        explanation: "පැහැදිලි කිරීම: API එක භාවිතා කරන්නේ කොහොමද කියලා ලින්ක්ස් හරහාම දැනගන්න පුළුවන් වීම මෙහි ඇති විශේෂත්වයයි."
+    },
+    {
+        question: "50. What is the default port for a Spring Boot application?",
+        options: ["3000", "4200", "8080", "5000"],
+        correct: 2,
+        explanation: "පැහැදිලි කිරීම: Spring Boot default ලෙස ක්‍රියාත්මක වන්නේ 8080 පෝට් එකේය."
+    }
+];
+
+// ------------- QUIZ LOGIC -------------
+
+const questionTextEl = document.getElementById('question-text');
+const optionsListEl = document.getElementById('options-list');
+const feedbackEl = document.getElementById('feedback');
+const explanationTextEl = document.getElementById('explanation-text');
+const nextBtn = document.getElementById('next-btn');
+const backBtn = document.getElementById('back-btn');
+const progressTextEl = document.getElementById('progress-text');
+const quizContainer = document.getElementById('quiz-container');
+const timerEl = document.getElementById('timer');
+const navPaletteEl = document.getElementById('navigation-palette');
+
+let quizTimeInMinutes = 45;
+let timeRemaining = quizTimeInMinutes * 60;
+let timerInterval;
+let quizFinished = false;
+
+let currentQuestionIndex = 0;
+let userAnswers = new Array(quizData.length).fill(null);
+
+function startTimer() {
+    timerInterval = setInterval(updateTimer, 1000);
+}
+
+function updateTimer() {
+    if (quizFinished) return;
+    timeRemaining--;
+    const minutes = Math.floor(timeRemaining / 60);
+    let seconds = timeRemaining % 60;
+    seconds = seconds < 10 ? '0' + seconds : seconds;
+    const minutesStr = minutes < 10 ? '0' + minutes : minutes;
+    timerEl.innerText = `${minutesStr}:${seconds}`;
+    if (timeRemaining <= 0) {
+        clearInterval(timerInterval);
+        showResults(true);
+    }
+}
+
+function renderNavigationPalette() {
+    navPaletteEl.innerHTML = '';
+    for (let i = 0; i < quizData.length; i++) {
+        const navItem = document.createElement('div');
+        navItem.innerText = i + 1;
+        navItem.classList.add('nav-item');
+        navItem.dataset.index = i;
+        navItem.addEventListener('click', (e) => {
+            jumpToQuestion(parseInt(e.target.dataset.index));
+        });
+        navPaletteEl.appendChild(navItem);
+    }
+    updateNavigationPalette();
+}
+
+function updateNavigationPalette() {
+    const navItems = navPaletteEl.children;
+    for (let i = 0; i < navItems.length; i++) {
+        const item = navItems[i];
+        item.classList.remove('current', 'answered-correct', 'answered-incorrect');
+        if (userAnswers[i] !== null) {
+            if (userAnswers[i] === quizData[i].correct) {
+                item.classList.add('answered-correct');
+            } else {
+                item.classList.add('answered-incorrect');
+            }
+        }
+        if (i === currentQuestionIndex) {
+            item.classList.add('current');
+        }
+    }
+}
+
+function jumpToQuestion(index) {
+    if (index >= 0 && index < quizData.length) {
+        currentQuestionIndex = index;
+        loadQuestion();
+    }
+}
+
+function loadQuestion() {
+    const currentQuestion = quizData[currentQuestionIndex];
+    questionTextEl.innerText = currentQuestion.question;
+    optionsListEl.innerHTML = '';
+    feedbackEl.classList.remove('show');
+    
+    backBtn.disabled = currentQuestionIndex === 0;
+    nextBtn.disabled = userAnswers[currentQuestionIndex] === null;
+
+    if (currentQuestionIndex === quizData.length - 1) {
+        nextBtn.innerText = 'Show Results';
+    } else {
+        nextBtn.innerText = 'Next';
+    }
+
+    currentQuestion.options.forEach((option, index) => {
+        const li = document.createElement('li');
+        li.innerHTML = option;
+        li.classList.add('option');
+        li.dataset.index = index;
+        
+        if (userAnswers[currentQuestionIndex] === null) {
+            li.addEventListener('click', selectAnswer);
+        } else {
+            li.classList.add('no-hover');
+            const correctAnswerIndex = currentQuestion.correct;
+            const storedAnswerIndex = userAnswers[currentQuestionIndex];
+            if (index === correctAnswerIndex) li.classList.add('correct');
+            if (index === storedAnswerIndex && storedAnswerIndex !== correctAnswerIndex) li.classList.add('incorrect');
+        }
+        optionsListEl.appendChild(li);
+    });
+
+    if (userAnswers[currentQuestionIndex] !== null) showFeedback();
+    progressTextEl.innerText = `Question ${currentQuestionIndex + 1} of ${quizData.length}`;
+    updateNavigationPalette();
+}
+
+function selectAnswer(e) {
+    if (userAnswers[currentQuestionIndex] !== null) return; 
+
+    const selectedOption = e.target;
+    const selectedAnswerIndex = parseInt(selectedOption.dataset.index);
+    userAnswers[currentQuestionIndex] = selectedAnswerIndex;
+
+    const currentQuestion = quizData[currentQuestionIndex];
+    const correctAnswerIndex = currentQuestion.correct;
+
+    if (selectedAnswerIndex === correctAnswerIndex) {
+        selectedOption.classList.add('correct');
+    } else {
+        selectedOption.classList.add('incorrect');
+        optionsListEl.children[correctAnswerIndex].classList.add('correct');
+    }
+    
+    Array.from(optionsListEl.children).forEach(child => {
+        child.removeEventListener('click', selectAnswer);
+        child.classList.add('no-hover');
+    });
+
+    showFeedback();
+    nextBtn.disabled = false;
+    updateNavigationPalette();
+}
+
+function showFeedback() {
+    const currentQuestion = quizData[currentQuestionIndex];
+    explanationTextEl.innerHTML = `<b>Correct Answer: ${currentQuestion.options[currentQuestion.correct]}</b><br>${currentQuestion.explanation}`;
+    feedbackEl.classList.add('show');
+}
+
+function showResults(timeIsUp = false) {
+    quizFinished = true;
+    clearInterval(timerInterval);
+    
+    let finalScore = 0;
+    for (let i = 0; i < quizData.length; i++) {
+        if (userAnswers[i] === quizData[i].correct) {
+            finalScore++;
+        }
+    }
+
+    let resultMessage = timeIsUp ? `<h2>Time's Up!</h2>` : `<h2>Quiz Completed!</h2>`;
+    quizContainer.innerHTML = `
+        <div id="header">${resultMessage}</div>
+        <div id="question-area" style="text-align: center;">
+            <p style="font-size: 1.5em; margin: 20px;">Your final score is</p>
+            <p style="font-size: 3.5em; font-weight: bold; color: #6e8efb;">${finalScore} / ${quizData.length}</p>
+            <button id="restart-btn" style="background-color: #6e8efb; color: white; border: none; padding: 15px 30px; border-radius: 5px; cursor: pointer; font-size: 1.2em; margin-top: 20px;">Restart Quiz</button>
+        </div>
+    `;
+    document.getElementById('restart-btn').addEventListener('click', () => { location.reload(); });
+}
+
+nextBtn.addEventListener('click', () => {
+    if (currentQuestionIndex < quizData.length - 1) {
+        currentQuestionIndex++;
+        loadQuestion();
+    } else {
+        showResults();
+    }
+});
+
+backBtn.addEventListener('click', () => {
+    if (currentQuestionIndex > 0) {
+        currentQuestionIndex--;
+        loadQuestion();
+    }
+});
+
+renderNavigationPalette();
+loadQuestion();
+startTimer();
+</script>
+</body>
+</html>
